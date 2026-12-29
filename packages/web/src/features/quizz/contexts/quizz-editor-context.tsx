@@ -124,7 +124,7 @@ type QuizzEditorContextType = {
   setTags: (_tags: string[]) => void
   setSalonImage: (_salonImage?: string) => void
   setListingImage: (_listingImage?: string) => void
-  setBlindTest: (value: boolean) => void
+  setBlindTest: (_value: boolean) => void
   setPodiumTheme: (_podiumTheme?: PodiumThemeSetting) => void
   setFontFamily: (_fontFamily?: string) => void
   questions: QuestionWithId[]
@@ -1407,10 +1407,13 @@ export const QuizzEditorProvider = ({
                   value &&
                   (q.type === "open" ||
                     (q.type === "mcq" && q.answers.every((a) => !a.trim())))
-                )
+                ) {
                   return musicQuestion(q)
-                if (!value && q.type === "open" && !q.songTitle?.trim())
+                }
+                if (!value && q.type === "open" && !q.songTitle?.trim()) {
                   return { ...q, songTitle: undefined }
+                }
+
                 return q
               }),
             )

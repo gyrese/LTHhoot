@@ -132,10 +132,12 @@ describe("RoundManager — réponses", () => {
       await vi.advanceTimersByTimeAsync(10000)
       expect(round.getAnswersCount()).toBe(2)
       expect(abort).not.toHaveBeenCalled()
+
       if (manual) {
         round.abortQuestion(managerSocket)
         expect(abort).toHaveBeenCalled()
       }
+
       await vi.advanceTimersByTimeAsync(manual ? 100 : 11000)
       expect(round.selectAnswer(playerSocket("a"), { answerId: 1 })).toBe(
         "closed",

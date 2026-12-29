@@ -1,5 +1,4 @@
 /* eslint-disable max-lines */
-import { isSameAnswer } from "@rahoot/common/utils/normalize-answer"
 import { EVENTS } from "@rahoot/common/constants"
 import type {
   Answer,
@@ -31,7 +30,10 @@ import {
   type FastModeIntensity,
   type FastModeTiming,
 } from "@rahoot/common/types/fast-mode"
-import { normalizeAnswer } from "@rahoot/common/utils/normalize-answer"
+import {
+  isSameAnswer,
+  normalizeAnswer,
+} from "@rahoot/common/utils/normalize-answer"
 import {
   getQuestionRoundDuration,
   resolveRoundDuration,
@@ -928,6 +930,7 @@ export class RoundManager {
         if (this.opts.quizz.blindTest) {
           points = Number(scoreRatio > 0) + Number(Boolean(titleCorrect))
         }
+
         player.points += points
         player.streak = isCorrect ? player.streak + 1 : 0
 

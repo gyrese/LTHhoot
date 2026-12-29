@@ -165,7 +165,7 @@ export const TrueFalseAnswers = ({
 export const MusicAnswer = ({
   onSubmit,
 }: {
-  onSubmit: (artist: string, title: string) => void
+  onSubmit: (_artist: string, _title: string) => void
 }) => {
   const { t } = useTranslation()
   const [artist, setArtist] = useState("")
@@ -176,7 +176,9 @@ export const MusicAnswer = ({
       className="mx-auto grid w-full max-w-lg gap-3 px-3 pb-4"
       onSubmit={(e) => {
         e.preventDefault()
-        if (ready) onSubmit(artist.trim(), title.trim())
+        if (ready) {
+          onSubmit(artist.trim(), title.trim())
+        }
       }}
     >
       {(
