@@ -113,6 +113,7 @@ type QuizzEditorContextType = {
   tags: string[]
   salonImage?: string
   listingImage?: string
+  blindTest?: boolean
   podiumTheme?: PodiumThemeSetting
   fontFamily?: string
   setSubject: (_subject: string) => void
@@ -122,6 +123,7 @@ type QuizzEditorContextType = {
   setTags: (_tags: string[]) => void
   setSalonImage: (_salonImage?: string) => void
   setListingImage: (_listingImage?: string) => void
+  setBlindTest: (value: boolean) => void
   setPodiumTheme: (_podiumTheme?: PodiumThemeSetting) => void
   setFontFamily: (_fontFamily?: string) => void
   questions: QuestionWithId[]
@@ -313,6 +315,7 @@ export const QuizzEditorProvider = ({
   const [listingImage, setListingImage] = useState<string | undefined>(
     initialData?.listingImage,
   )
+  const [blindTest, setBlindTest] = useState(initialData?.blindTest ?? false)
   const [podiumTheme, setPodiumTheme] = useState<
     PodiumThemeSetting | undefined
   >(initialData?.podiumTheme)
@@ -340,6 +343,7 @@ export const QuizzEditorProvider = ({
         tags,
         salonImage,
         listingImage,
+        blindTest,
         podiumTheme,
         fontFamily,
         questions,
@@ -353,6 +357,7 @@ export const QuizzEditorProvider = ({
       tags,
       salonImage,
       listingImage,
+      blindTest,
       podiumTheme,
       fontFamily,
       questions,
@@ -574,6 +579,7 @@ export const QuizzEditorProvider = ({
     tags: string[]
     salonImage?: string
     listingImage?: string
+    blindTest?: boolean
     podiumTheme?: PodiumThemeSetting
     fontFamily?: string
     currentIndex: number
@@ -611,6 +617,7 @@ export const QuizzEditorProvider = ({
       tags,
       salonImage,
       listingImage,
+      blindTest,
       podiumTheme,
       fontFamily,
       ...historySelectionRef.current,
@@ -624,6 +631,7 @@ export const QuizzEditorProvider = ({
       tags,
       salonImage,
       listingImage,
+      blindTest,
       podiumTheme,
       fontFamily,
     ],
@@ -684,6 +692,7 @@ export const QuizzEditorProvider = ({
     tags,
     salonImage,
     listingImage,
+    blindTest,
     podiumTheme,
     fontFamily,
     takeSnapshot,
@@ -699,6 +708,7 @@ export const QuizzEditorProvider = ({
     setTags(s.tags)
     setSalonImage(s.salonImage)
     setListingImage(s.listingImage)
+    setBlindTest(s.blindTest ?? false)
     setPodiumTheme(s.podiumTheme)
     setFontFamily(s.fontFamily)
     setCurrentIndex(
@@ -942,6 +952,7 @@ export const QuizzEditorProvider = ({
         tags: tags.length ? tags : undefined,
         salonImage,
         listingImage,
+        blindTest,
         podiumTheme,
         fontFamily,
         questions,
@@ -1044,6 +1055,7 @@ export const QuizzEditorProvider = ({
       tags,
       salonImage,
       listingImage,
+      blindTest,
       podiumTheme,
       fontFamily,
       questions,
@@ -1110,6 +1122,7 @@ export const QuizzEditorProvider = ({
       // Missing optional fields in JSON mean they were cleared in the draft.
       setSalonImage(backup.salonImage)
       setListingImage(backup.listingImage)
+      setBlindTest(backup.blindTest ?? false)
       setPodiumTheme(backup.podiumTheme)
       setFontFamily(backup.fontFamily)
 
@@ -1163,6 +1176,7 @@ export const QuizzEditorProvider = ({
           tags,
           salonImage,
           listingImage,
+          blindTest,
           podiumTheme,
           fontFamily,
           questions: questions.map(({ id: _id, ...q }) => q),
@@ -1193,6 +1207,7 @@ export const QuizzEditorProvider = ({
     tags,
     salonImage,
     listingImage,
+    blindTest,
     podiumTheme,
     fontFamily,
     questions,
@@ -1360,6 +1375,7 @@ export const QuizzEditorProvider = ({
         tags,
         salonImage,
         listingImage,
+        blindTest,
         podiumTheme,
         fontFamily,
         setSubject: wrappedSetSubject,
@@ -1369,6 +1385,10 @@ export const QuizzEditorProvider = ({
         setTags: wrappedSetTags,
         setSalonImage: wrappedSetSalonImage,
         setListingImage: wrappedSetListingImage,
+        setBlindTest: (value) => {
+          setBlindTest(value)
+          markDirty()
+        },
         setPodiumTheme: wrappedSetPodiumTheme,
         setFontFamily: wrappedSetFontFamily,
         questions,

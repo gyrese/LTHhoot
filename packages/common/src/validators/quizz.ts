@@ -377,6 +377,7 @@ export const quizzValidator = z.object({
   archivedFrom: z.string().optional(),
   salonImage: z.string().optional(),
   listingImage: z.string().optional(),
+  blindTest: z.boolean().optional(),
   // .catch(undefined) : un thème retiré du catalogue déjà stocké sur disque
   // retombe sur le défaut (neutre) au lieu d'invalider le quiz.
   podiumTheme: z

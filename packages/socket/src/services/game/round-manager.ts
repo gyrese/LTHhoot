@@ -1183,7 +1183,11 @@ export class RoundManager {
       question.suddenDeath ||
       this.currentRoundEvent === ROUND_EVENT_TYPE.SUDDEN_DEATH
 
-    if (isSuddenDeath && checkAnswer(question, answer)) {
+    if (
+      !this.opts.quizz.blindTest &&
+      isSuddenDeath &&
+      checkAnswer(question, answer)
+    ) {
       this.opts.cooldown.abort()
 
       return "ok"
@@ -1212,7 +1216,7 @@ export class RoundManager {
    * réponse.
    */
   checkEarlyEnd(): void {
-    if (!this.acceptingAnswers) {
+    if (this.opts.quizz.blindTest || !this.acceptingAnswers) {
       return
     }
 

@@ -286,6 +286,8 @@
     "upload": "Upload",
     "aiGenerate": "Generate",
     "aiGenerateTooltip": "Automatically generate an image from the title",
+    "blindTestLabel": "Music quiz mode",
+    "blindTestHint": "Even after everyone answers, music continues until time runs out. You can advance at any time with the remote.",
     "podiumThemeLabel": "Podium theme",
     "podiumThemeHint": "Backdrop of the final ranking. \"Neutral\" (default) uses the quiz cover, \"Random\" picks a themed one each game.",
     "podiumThemes": {

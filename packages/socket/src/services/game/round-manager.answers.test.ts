@@ -35,13 +35,14 @@ const managerSocket = {
 // 3 + 3 (préambule) + 4 (« Prêt ? ») + 5 (lecture) = 15 s après start().
 const WINDOW_OPENS_MS = 15_000
 
-const setup = (powerUpManager?: PowerUpManager) => {
+const setup = (powerUpManager?: PowerUpManager, blindTest = false) => {
   const cooldown = new CooldownTimer(io, "g1")
   const players = new PlayerManager(io, "g1")
   players.replace([buildPlayer("a"), buildPlayer("b")])
 
   const round = new RoundManager({
     quizz: {
+      blindTest,
       subject: "Réponses",
       questions: [
         {
@@ -76,6 +77,29 @@ describe("RoundManager — réponses", () => {
   afterEach(() => {
     vi.useRealTimers()
   })
+
+  it.each([true, false])(
+    "blind test après toutes les réponses, arrêt manuel = %s",
+    async (manual) => {
+      const { round, cooldown } = setup(undefined, true)
+      void round.start(managerSocket)
+      await vi.advanceTimersByTimeAsync(WINDOW_OPENS_MS + 500)
+      const abort = vi.spyOn(cooldown, "abort")
+      round.selectAnswer(playerSocket("a"), { answerId: 1 })
+      round.selectAnswer(playerSocket("b"), { answerId: 0 })
+      await vi.advanceTimersByTimeAsync(10000)
+      expect(round.getAnswersCount()).toBe(2)
+      expect(abort).not.toHaveBeenCalled()
+      if (manual) {
+        round.abortQuestion(managerSocket)
+        expect(abort).toHaveBeenCalled()
+      }
+      await vi.advanceTimersByTimeAsync(manual ? 100 : 11000)
+      expect(round.selectAnswer(playerSocket("a"), { answerId: 1 })).toBe(
+        "closed",
+      )
+    },
+  )
 
   it("refuse la réponse d'un joueur gelé pendant la fenêtre de gel", async () => {
     const powerUps = new PowerUpManager()

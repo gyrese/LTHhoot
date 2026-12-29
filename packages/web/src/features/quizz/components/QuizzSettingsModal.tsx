@@ -31,6 +31,7 @@ const QuizzSettingsModal = ({ open, onClose }: Props) => {
   const [localSalonImage, setLocalSalonImage] = useState<string | undefined>(
     ctx.salonImage,
   )
+  const [localBlindTest, setLocalBlindTest] = useState(ctx.blindTest ?? false)
   const [localPodiumTheme, setLocalPodiumTheme] = useState<PodiumThemeSetting>(
     ctx.podiumTheme ?? "neutre",
   )
@@ -59,6 +60,7 @@ const QuizzSettingsModal = ({ open, onClose }: Props) => {
     setLocalTags(ctx.tags)
     setLocalImage(ctx.listingImage)
     setLocalSalonImage(ctx.salonImage)
+    setLocalBlindTest(ctx.blindTest ?? false)
     setLocalPodiumTheme(ctx.podiumTheme ?? "neutre")
     setLocalFontFamily(ctx.fontFamily ?? "")
     // Volontairement piloté par la seule ouverture : re-synchroniser à chaque
@@ -84,6 +86,7 @@ const QuizzSettingsModal = ({ open, onClose }: Props) => {
     ctx.setListingImage(localImage)
     ctx.setSalonImage(localSalonImage)
     // "neutre" est le défaut : on ne stocke rien dans le quiz dans ce cas.
+    ctx.setBlindTest(localBlindTest)
     ctx.setPodiumTheme(
       localPodiumTheme === "neutre" ? undefined : localPodiumTheme,
     )
@@ -99,6 +102,7 @@ const QuizzSettingsModal = ({ open, onClose }: Props) => {
     setLocalTags(ctx.tags)
     setLocalImage(ctx.listingImage)
     setLocalSalonImage(ctx.salonImage)
+    setLocalBlindTest(ctx.blindTest ?? false)
     setLocalPodiumTheme(ctx.podiumTheme ?? "neutre")
     setLocalFontFamily(ctx.fontFamily ?? "")
     onClose()
@@ -285,6 +289,23 @@ const QuizzSettingsModal = ({ open, onClose }: Props) => {
                   </span>
                 </div>
               </div>
+
+              <label className="border-border flex cursor-pointer items-start gap-3 rounded-lg border p-4">
+                <input
+                  type="checkbox"
+                  checked={localBlindTest}
+                  onChange={(e) => setLocalBlindTest(e.target.checked)}
+                  className="accent-primary mt-0.5 size-4 shrink-0"
+                />
+                <span>
+                  <span className="text-ink block text-sm font-bold">
+                    {t("quizz:settings.blindTestLabel")}
+                  </span>
+                  <span className="text-ink-subtle mt-1 block text-xs">
+                    {t("quizz:settings.blindTestHint")}
+                  </span>
+                </span>
+              </label>
 
               {/* Nom public — affiché aux joueurs à la place du titre interne */}
               <div>

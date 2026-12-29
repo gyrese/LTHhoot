@@ -37,6 +37,7 @@ const QuizzEditorHeader = () => {
     validationTarget,
     subject,
     publicName,
+    blindTest,
     podiumTheme,
     fontFamily,
     description,
@@ -131,6 +132,7 @@ const QuizzEditorHeader = () => {
       const payload = {
         subject,
         publicName,
+        blindTest,
         podiumTheme,
         fontFamily,
         description: description || undefined,

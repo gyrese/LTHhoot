@@ -11,6 +11,7 @@ export type DraftBackup = {
   tags?: string[]
   salonImage?: string
   listingImage?: string
+  blindTest?: boolean
   podiumTheme?: PodiumThemeSetting
   fontFamily?: string
   questions: Question[]

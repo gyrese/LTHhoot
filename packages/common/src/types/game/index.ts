@@ -316,6 +316,7 @@ export type Quizz = {
   archivedFrom?: string
   salonImage?: string
   listingImage?: string
+  blindTest?: boolean
   podiumTheme?: PodiumThemeSetting
   // Police par défaut du texte des questions (titre + réponses), surchargeable
   // par question.

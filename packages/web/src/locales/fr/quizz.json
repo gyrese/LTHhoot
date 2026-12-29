@@ -287,6 +287,8 @@
     "upload": "Importer",
     "aiGenerate": "Générer",
     "aiGenerateTooltip": "Générer une image automatiquement depuis le titre",
+    "blindTestLabel": "Mode blind test",
+    "blindTestHint": "Même si tout le monde a répondu, la musique continue jusqu’à la fin du chrono. Tu peux passer à la suite à tout moment avec la télécommande.",
     "podiumThemeLabel": "Thème du podium",
     "podiumThemeHint": "Décor du classement final. « Neutre » (défaut) reprend la couverture du quiz, « Aléatoire » tire un univers au sort à chaque partie.",
     "podiumThemes": {

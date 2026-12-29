@@ -286,6 +286,8 @@
     "upload": "Subir",
     "aiGenerate": "Generar",
     "aiGenerateTooltip": "Generar una imagen automáticamente desde el título",
+    "blindTestLabel": "Modo de quiz musical",
+    "blindTestHint": "Aunque todos hayan respondido, la música sigue hasta que se agote el tiempo. Puedes avanzar en cualquier momento con el mando.",
     "podiumThemeLabel": "Tema del podio",
     "podiumThemeHint": "Decorado de la clasificación final. «Neutro» (por defecto) usa la portada del cuestionario; «Aleatorio» elige un universo en cada partida.",
     "podiumThemes": {
