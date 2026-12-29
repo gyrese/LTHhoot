@@ -35,7 +35,11 @@ const managerSocket = {
 // 3 + 3 (préambule) + 4 (« Prêt ? ») + 5 (lecture) = 15 s après start().
 const WINDOW_OPENS_MS = 15_000
 
-const setup = (powerUpManager?: PowerUpManager, blindTest = false) => {
+const setup = (
+  powerUpManager?: PowerUpManager,
+  blindTest = false,
+  music = false,
+) => {
   const cooldown = new CooldownTimer(io, "g1")
   const players = new PlayerManager(io, "g1")
   players.replace([buildPlayer("a"), buildPlayer("b")])
@@ -44,15 +48,27 @@ const setup = (powerUpManager?: PowerUpManager, blindTest = false) => {
     quizz: {
       blindTest,
       subject: "Réponses",
-      questions: [
-        {
-          type: "true_false",
-          question: "Vrai ?",
-          solution: 1,
-          time: 20,
-          cooldown: 5,
-        } as Question,
-      ],
+      questions: music
+        ? [
+            {
+              type: "open",
+              question: "Musique ?",
+              correctAnswers: ["Beyoncé"],
+              songTitle: "Halo",
+              time: 20,
+              cooldown: 5,
+              pointsMultiplier: 2,
+            },
+          ]
+        : [
+            {
+              type: "true_false",
+              question: "Vrai ?",
+              solution: 1,
+              time: 20,
+              cooldown: 5,
+            } as Question,
+          ],
     } as Quizz,
     players,
     cooldown,
@@ -77,6 +93,32 @@ describe("RoundManager — réponses", () => {
   afterEach(() => {
     vi.useRealTimers()
   })
+
+  it.each([
+    ["Beyonce", "HALO", 2],
+    ["Beyoncé", "", 1],
+    ["", "Halo", 1],
+    ["Halo", "Beyoncé", 0],
+  ] as const)(
+    "blind test %s / %s : %i point(s) quelle que soit la vitesse",
+    async (textAnswer, titleAnswer, expected) => {
+      const { round, players } = setup(undefined, true, true)
+      void round.start(managerSocket)
+      await vi.advanceTimersByTimeAsync(WINDOW_OPENS_MS + 500)
+      expect(
+        round.selectAnswer(playerSocket("a"), { textAnswer, titleAnswer }),
+      ).toBe("ok")
+      await vi.advanceTimersByTimeAsync(18000)
+      expect(
+        round.selectAnswer(playerSocket("b"), { textAnswer, titleAnswer }),
+      ).toBe("ok")
+      await vi.advanceTimersByTimeAsync(2000)
+      expect(players.getAll().map((p) => p.points)).toEqual([
+        expected,
+        expected,
+      ])
+    },
+  )
 
   it.each([true, false])(
     "blind test après toutes les réponses, arrêt manuel = %s",

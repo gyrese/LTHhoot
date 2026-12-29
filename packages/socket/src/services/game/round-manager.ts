@@ -1,4 +1,5 @@
 /* eslint-disable max-lines */
+import { isSameAnswer } from "@rahoot/common/utils/normalize-answer"
 import { EVENTS } from "@rahoot/common/constants"
 import type {
   Answer,
@@ -527,7 +528,7 @@ export class RoundManager {
           question.type === "image_sequence"
             ? (question.imageInterval ?? 5)
             : undefined,
-        ...RoundManager.getQuestionSolutionData(question),
+        ...this.getQuestionSolutionData(question),
       })
 
       // Mode rapide : on plafonne le temps de lecture au lieu de l'ignorer —
@@ -597,7 +598,7 @@ export class RoundManager {
             return {}
 
           case "open":
-            return {}
+            return { blindTest: this.opts.quizz.blindTest }
 
           case "image_sequence":
             return {
@@ -675,7 +676,7 @@ export class RoundManager {
       this.opts.send(this.opts.getManagerId(), STATUS.SELECT_ANSWER, {
         ...selectAnswerBase,
         ...selectAnswerExtra,
-        ...RoundManager.getQuestionSolutionData(question),
+        ...this.getQuestionSolutionData(question),
       })
 
       await this.opts.cooldown.start(this.roundDuration)
@@ -686,7 +687,10 @@ export class RoundManager {
         return
       }
 
-      if (isOpenLike(question.type)) {
+      if (
+        isOpenLike(question.type) &&
+        !(this.opts.quizz.blindTest && question.type === "open")
+      ) {
         this.showOpenAnswers(question)
       } else {
         void this.showResults(question)
@@ -843,10 +847,16 @@ export class RoundManager {
 
         // Part du barème : 1 si juste, 0 si faux ; une fraction pour une
         // grille partiellement trouvée (qui compte alors comme juste).
+        const music = this.opts.quizz.blindTest && question.type === "open"
+        const titleCorrect =
+          music &&
+          question.songTitle &&
+          playerAnswer?.titleAnswer?.trim() &&
+          isSameAnswer(question.songTitle, playerAnswer.titleAnswer)
         const scoreRatio = playerAnswer
           ? answerScoreRatio(question, playerAnswer)
           : 0
-        const isCorrect = scoreRatio > 0
+        const isCorrect = scoreRatio > 0 || Boolean(titleCorrect)
 
         let points =
           playerAnswer && isCorrect
@@ -915,6 +925,9 @@ export class RoundManager {
           points *= 2
         }
 
+        if (this.opts.quizz.blindTest) {
+          points = Number(scoreRatio > 0) + Number(Boolean(titleCorrect))
+        }
         player.points += points
         player.streak = isCorrect ? player.streak + 1 : 0
 
@@ -980,7 +993,12 @@ export class RoundManager {
           return { solutions: [question.solution] }
 
         case "open":
-          return { correctAnswers: question.correctAnswers }
+          return {
+            correctAnswers:
+              this.opts.quizz.blindTest && question.songTitle
+                ? [question.correctAnswers.join(" / "), question.songTitle]
+                : question.correctAnswers,
+          }
 
         case "image_sequence":
           return { correctAnswers: question.correctAnswers }
@@ -1029,7 +1047,10 @@ export class RoundManager {
           playerName: player.username,
           answerId: ans?.answerId ?? null,
           answerIds: ans?.answerIds ?? null,
-          textAnswer: ans?.textAnswer ?? null,
+          textAnswer:
+            ans && this.opts.quizz.blindTest && question.type === "open"
+              ? [ans.textAnswer || "—", ans.titleAnswer || "—"].join(" / ")
+              : (ans?.textAnswer ?? null),
           numberAnswer: ans?.numberAnswer ?? null,
           orderAnswer: ans?.orderAnswer ?? null,
           points: scored?.lastPoints ?? 0,
@@ -1059,7 +1080,11 @@ export class RoundManager {
       reveal?.enabled && (reveal.image || reveal.videoId || reveal.text),
     )
 
-    if (isOpenLike(question.type) && !hasRevealCard) {
+    if (
+      isOpenLike(question.type) &&
+      !(this.opts.quizz.blindTest && question.type === "open") &&
+      !hasRevealCard
+    ) {
       // Ici, rien ne bloque l'avancement en attendant une action de l'hôte
       // (contrairement à SHOW_RESPONSES, cf. commentaire ci-dessus) : sans
       // cette pause, le SHOW_RESULT envoyé à chaque joueur juste au-dessus
@@ -1098,6 +1123,7 @@ export class RoundManager {
       answerId?: number
       answerIds?: number[]
       textAnswer?: string
+      titleAnswer?: string
       numberAnswer?: number
       orderAnswer?: number[]
     },
@@ -1143,6 +1169,7 @@ export class RoundManager {
       answerId: payload.answerId,
       answerIds: payload.answerIds,
       textAnswer: payload.textAnswer,
+      titleAnswer: payload.titleAnswer,
       numberAnswer: payload.numberAnswer,
       orderAnswer: payload.orderAnswer,
       // Durée réelle et non question.time : quand la manche est étendue pour
@@ -1152,7 +1179,7 @@ export class RoundManager {
       points: answerPoints(
         this.startTime,
         this.roundDuration || question.time,
-        Boolean(this.opts.noSpeedMode),
+        Boolean(this.opts.noSpeedMode || this.opts.quizz.blindTest),
       ),
       timeMs: Date.now() - this.startTime,
     }
@@ -1528,7 +1555,7 @@ export class RoundManager {
     return this.tieBreak.submitAnswer(socket, answerId)
   }
 
-  private static getQuestionSolutionData(question: Question) {
+  private getQuestionSolutionData(question: Question) {
     switch (question.type) {
       case "mcq":
         return { solutions: question.solutions }
@@ -1537,7 +1564,12 @@ export class RoundManager {
         return { solutions: [question.solution] }
 
       case "open":
-        return { correctAnswers: question.correctAnswers }
+        return {
+          correctAnswers:
+            this.opts.quizz.blindTest && question.songTitle
+              ? [question.correctAnswers.join(" / "), question.songTitle]
+              : question.correctAnswers,
+        }
 
       case "image_sequence":
         return { correctAnswers: question.correctAnswers }

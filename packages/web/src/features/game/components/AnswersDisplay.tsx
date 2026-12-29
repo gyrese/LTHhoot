@@ -162,6 +162,57 @@ export const TrueFalseAnswers = ({
   )
 }
 
+export const MusicAnswer = ({
+  onSubmit,
+}: {
+  onSubmit: (artist: string, title: string) => void
+}) => {
+  const { t } = useTranslation()
+  const [artist, setArtist] = useState("")
+  const [title, setTitle] = useState("")
+  const ready = Boolean(artist.trim() || title.trim())
+  return (
+    <form
+      className="mx-auto grid w-full max-w-lg gap-3 px-3 pb-4"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (ready) onSubmit(artist.trim(), title.trim())
+      }}
+    >
+      {(
+        [
+          ["artist", artist, setArtist],
+          ["songTitle", title, setTitle],
+        ] as const
+      ).map(([name, value, set]) => (
+        <label
+          key={name}
+          className="text-left text-sm font-semibold text-white"
+        >
+          {t(`quizz:settings.${name}`)}
+          <input
+            className="mt-1 block w-full rounded-xl bg-white px-4 py-3 text-base text-gray-900"
+            maxLength={500}
+            autoComplete="off"
+            value={value}
+            onChange={(e) => set(e.target.value)}
+          />
+        </label>
+      ))}
+      <span className="text-sm text-white">
+        {t("quizz:settings.musicScore")}
+      </span>
+      <button
+        type="submit"
+        disabled={!ready}
+        className="rounded-xl bg-yellow-500 py-3 font-bold text-black disabled:opacity-40"
+      >
+        {t("common:submit")}
+      </button>
+    </form>
+  )
+}
+
 export const OpenAnswer = ({
   onTextAnswer,
 }: {

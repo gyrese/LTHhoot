@@ -40,6 +40,7 @@ export type Answer = {
   // bonnes cases).
   answerIds?: number[]
   textAnswer?: string
+  titleAnswer?: string
   numberAnswer?: number
   orderAnswer?: number[]
   points: number
@@ -211,6 +212,7 @@ export type TrueFalseQuestion = BaseQuestion & {
 
 export type OpenQuestion = BaseQuestion & {
   type: "open"
+  songTitle?: string
   correctAnswers: string[]
 }
 

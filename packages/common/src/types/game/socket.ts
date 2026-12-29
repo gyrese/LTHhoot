@@ -381,6 +381,7 @@ export interface ClientToServerEvents {
       answerId?: number
       answerIds?: number[]
       textAnswer?: string
+      titleAnswer?: string
       numberAnswer?: number
       orderAnswer?: number[]
     }>,

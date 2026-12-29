@@ -70,6 +70,7 @@ export type CommonStatusDataMap = {
     endsAt?: number
   }
   SELECT_ANSWER: {
+    blindTest?: boolean
     question: string
     type: QuestionType
     answers?: string[]

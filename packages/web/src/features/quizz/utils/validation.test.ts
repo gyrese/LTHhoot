@@ -8,6 +8,19 @@ import {
 const base = { question: "Question", cooldown: 5, time: 20 }
 const mcq = { ...base, type: "mcq", answers: ["A", "B"], solutions: [0] }
 describe("editor validation", () => {
+  it("conserve le titre et les artistes acceptés du blind test", () => {
+    const song = {
+      ...base,
+      type: "open",
+      correctAnswers: ["Beyoncé"],
+      songTitle: "Halo",
+    }
+    const quiz = { subject: "Musique", blindTest: true, questions: [song] }
+    expect(quizzValidator.parse(quiz)).toMatchObject(quiz)
+    expect(
+      questionValidator.safeParse({ ...song, songTitle: " " }).success,
+    ).toBe(false)
+  })
   it("keeps each empty answer addressable, including the quiz title", () => {
     const issues = getEditorIssues({
       subject: "",

@@ -15,6 +15,7 @@ import {
 import {
   DateAnswer,
   McqAnswers,
+  MusicAnswer,
   OpenAnswer,
   OpenAnswerPlaceholder,
   SliderAnswer,
@@ -90,6 +91,7 @@ type Props = {
 
 const Answers = ({
   data: {
+    blindTest,
     question,
     type,
     answers,
@@ -270,6 +272,7 @@ const Answers = ({
       answerId?: number
       answerIds?: number[]
       textAnswer?: string
+      titleAnswer?: string
       numberAnswer?: number
       orderAnswer?: number[]
     },
@@ -366,6 +369,7 @@ const Answers = ({
     answerId?: number
     answerIds?: number[]
     textAnswer?: string
+    titleAnswer?: string
     numberAnswer?: number
     orderAnswer?: number[]
   }) => {
@@ -857,7 +861,15 @@ const Answers = ({
             answerBoxes={layout?.answers}
           />
         )}
-        {isPlayer && !answered && type === "open" && (
+        {isPlayer && !answered && type === "open" && blindTest && (
+          <MusicAnswer
+            key={question}
+            onSubmit={(textAnswer, titleAnswer) =>
+              emit({ textAnswer, titleAnswer })
+            }
+          />
+        )}
+        {isPlayer && !answered && type === "open" && !blindTest && (
           <OpenAnswer
             key={question}
             onTextAnswer={(text) => emit({ textAnswer: text })}

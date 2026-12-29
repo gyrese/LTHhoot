@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
-import { McqAnswers, TrueFalseAnswers } from "./AnswersDisplay"
+import { MusicAnswer, McqAnswers, TrueFalseAnswers } from "./AnswersDisplay"
 
 vi.mock("react-i18next", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-i18next")>()),
@@ -58,4 +58,24 @@ describe("TrueFalseAnswers", () => {
       "rgb(0, 201, 80)",
     )
   })
+})
+
+it.each([
+  ["", "Halo"],
+  ["Beyoncé", ""],
+  ["Beyoncé", "Halo"],
+])("envoie séparément artiste %s et titre %s", (artist, title) => {
+  const submit = vi.fn()
+  const view = render(<MusicAnswer onSubmit={submit} />)
+  const button = view.getByRole("button", { name: "common:submit" })
+  expect(button).toHaveProperty("disabled", true)
+  fireEvent.change(view.getByLabelText("quizz:settings.artist"), {
+    target: { value: artist },
+  })
+  fireEvent.change(view.getByLabelText("quizz:settings.songTitle"), {
+    target: { value: title },
+  })
+  fireEvent.click(button)
+  expect(submit).toHaveBeenCalledWith(artist, title)
+  view.unmount()
 })

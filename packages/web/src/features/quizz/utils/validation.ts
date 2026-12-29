@@ -18,6 +18,7 @@ const labels: Record<string, string> = {
   answers: "Réponse",
   solutions: "Bonnes réponses",
   solution: "Bonne réponse",
+  songTitle: "Titre de la chanson",
   correctAnswers: "Réponse acceptée",
   items: "Élément du puzzle",
   images: "Images",

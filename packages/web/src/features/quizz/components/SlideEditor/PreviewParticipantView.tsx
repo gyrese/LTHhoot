@@ -2,6 +2,7 @@ import type { QuestionWithId } from "@rahoot/web/features/quizz/contexts/quizz-e
 import {
   DateAnswer,
   McqAnswers,
+  MusicAnswer,
   OpenAnswer,
   SliderAnswer,
   TrueFalseAnswers,
@@ -80,6 +81,10 @@ const ParticipantBody = ({ question, phase = "answers" }: Props) => {
         onAnswer={() => undefined}
       />
     )
+  }
+
+  if (question.type === "open" && question.songTitle !== undefined) {
+    return <MusicAnswer onSubmit={() => undefined} />
   }
 
   if (type === "open" || type === "image_sequence") {

@@ -72,6 +72,7 @@ export type QuestionUpdate = {
   answers?: string[]
   solutions?: number[]
   solution?: 0 | 1
+  songTitle?: string
   correctAnswers?: string[]
   images?: string[]
   imageInterval?: number
@@ -168,6 +169,14 @@ type QuizzEditorContextType = {
 }
 
 const QuizzEditorContext = createContext<QuizzEditorContextType | null>(null)
+
+const musicQuestion = (q: QuestionWithId): QuestionWithId => ({
+  ...q,
+  type: "open",
+  question: q.question.trim() || "Quel est l’artiste et quel est le titre ?",
+  correctAnswers: q.type === "open" ? q.correctAnswers : [""],
+  songTitle: q.type === "open" ? (q.songTitle ?? "") : "",
+})
 
 const defaultQuestion = (): QuestionWithId => ({
   id: generateId(),
@@ -752,7 +761,9 @@ export const QuizzEditorProvider = ({
   }, [flushPendingHistoryPush])
 
   const addQuestion = () => {
-    const newQ = defaultQuestion()
+    const newQ = blindTest
+      ? musicQuestion(defaultQuestion())
+      : defaultQuestion()
     setQuestions((prev) => [...prev, newQ])
     handleSetCurrentIndex(questions.length)
     setSelectedQuestionIds([newQ.id])
@@ -906,7 +917,10 @@ export const QuizzEditorProvider = ({
         if (i !== index) {
           return q
         }
-        const converted = buildDefaultForType(q, type)
+        const converted =
+          blindTest && type === "open"
+            ? musicQuestion(q)
+            : buildDefaultForType(q, type)
         return {
           ...converted,
           difficulty: q.difficulty,
@@ -1386,6 +1400,21 @@ export const QuizzEditorProvider = ({
         setSalonImage: wrappedSetSalonImage,
         setListingImage: wrappedSetListingImage,
         setBlindTest: (value) => {
+          if (value !== blindTest) {
+            setQuestions((prev) =>
+              prev.map((q) => {
+                if (
+                  value &&
+                  (q.type === "open" ||
+                    (q.type === "mcq" && q.answers.every((a) => !a.trim())))
+                )
+                  return musicQuestion(q)
+                if (!value && q.type === "open" && !q.songTitle?.trim())
+                  return { ...q, songTitle: undefined }
+                return q
+              }),
+            )
+          }
           setBlindTest(value)
           markDirty()
         },

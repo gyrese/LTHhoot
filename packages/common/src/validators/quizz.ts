@@ -167,6 +167,12 @@ const trueFalseValidator = baseQuestionValidator.extend({
 
 const openValidator = baseQuestionValidator.extend({
   type: z.literal("open"),
+  songTitle: z
+    .string()
+    .trim()
+    .min(1, "errors:quizz.answerEmpty")
+    .max(500)
+    .optional(),
   correctAnswers: z
     .array(z.string().trim().min(1, "errors:quizz.answerEmpty"))
     .min(1, "errors:quizz.tooFewCorrectAnswers"),
