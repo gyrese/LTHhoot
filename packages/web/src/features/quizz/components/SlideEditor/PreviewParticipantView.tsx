@@ -84,7 +84,9 @@ const ParticipantBody = ({ question, phase = "answers" }: Props) => {
   }
 
   if (question.type === "open" && question.songTitle !== undefined) {
-    return <MusicAnswer onSubmit={() => undefined} />
+    return (
+      <MusicAnswer filmOnly={question.filmOnly} onSubmit={() => undefined} />
+    )
   }
 
   if (type === "open" || type === "image_sequence") {

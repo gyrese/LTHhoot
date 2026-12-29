@@ -212,6 +212,7 @@ export type TrueFalseQuestion = BaseQuestion & {
 
 export type OpenQuestion = BaseQuestion & {
   type: "open"
+  filmOnly?: boolean
   songTitle?: string
   correctAnswers: string[]
 }

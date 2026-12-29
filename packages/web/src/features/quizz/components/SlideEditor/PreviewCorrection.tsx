@@ -16,6 +16,10 @@ export const previewSolutions = (
     case "true_false":
       return [question.solution === 0 ? falseLabel : trueLabel]
     case "open":
+      if (question.filmOnly && question.songTitle) {
+        return [question.songTitle]
+      }
+
       return question.songTitle
         ? [question.correctAnswers.join(" / "), question.songTitle]
         : question.correctAnswers

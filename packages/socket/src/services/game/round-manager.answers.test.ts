@@ -39,6 +39,7 @@ const setup = (
   powerUpManager?: PowerUpManager,
   blindTest = false,
   music = false,
+  filmOnly = false,
 ) => {
   const cooldown = new CooldownTimer(io, "g1")
   const players = new PlayerManager(io, "g1")
@@ -54,6 +55,7 @@ const setup = (
               type: "open",
               question: "Musique ?",
               correctAnswers: ["Beyoncé"],
+              filmOnly,
               songTitle: "Halo",
               time: 20,
               cooldown: 5,
@@ -331,4 +333,26 @@ describe("RoundManager — réponses", () => {
       "closed",
     )
   })
+})
+
+it("film seul : ignore même un artiste correct et limite le titre à un point", async () => {
+  vi.useFakeTimers()
+
+  try {
+    const { round, players } = setup(undefined, true, true, true)
+    void round.start(managerSocket)
+    await vi.advanceTimersByTimeAsync(WINDOW_OPENS_MS + 500)
+    round.selectAnswer(playerSocket("a"), {
+      textAnswer: "Beyoncé",
+      titleAnswer: "Halo",
+    })
+    round.selectAnswer(playerSocket("b"), {
+      textAnswer: "Beyoncé",
+      titleAnswer: "Autre",
+    })
+    await vi.advanceTimersByTimeAsync(20000)
+    expect(players.getAll().map((p) => p.points)).toEqual([1, 0])
+  } finally {
+    vi.useRealTimers()
+  }
 })

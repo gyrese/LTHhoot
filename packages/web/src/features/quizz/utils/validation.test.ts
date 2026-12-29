@@ -21,6 +21,22 @@ describe("editor validation", () => {
       questionValidator.safeParse({ ...song, songTitle: " " }).success,
     ).toBe(false)
   })
+  it("accepte le titre seul uniquement pour un film", () => {
+    const film = {
+      ...base,
+      type: "open",
+      filmOnly: true,
+      songTitle: "Alien",
+      correctAnswers: [],
+    }
+    expect(questionValidator.parse(film)).toMatchObject(film)
+    expect(
+      questionValidator.safeParse({ ...film, filmOnly: false }).success,
+    ).toBe(false)
+    expect(
+      questionValidator.safeParse({ ...film, songTitle: undefined }).success,
+    ).toBe(false)
+  })
   it("keeps each empty answer addressable, including the quiz title", () => {
     const issues = getEditorIssues({
       subject: "",

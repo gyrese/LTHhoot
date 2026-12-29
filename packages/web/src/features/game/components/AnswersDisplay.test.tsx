@@ -79,3 +79,15 @@ it.each([
   expect(submit).toHaveBeenCalledWith(artist, title)
   view.unmount()
 })
+
+it("affiche uniquement le titre du film", () => {
+  const submit = vi.fn()
+  const view = render(<MusicAnswer filmOnly onSubmit={submit} />)
+  expect(view.getAllByRole("textbox")).toHaveLength(1)
+  fireEvent.change(view.getByLabelText("quizz:settings.filmTitle"), {
+    target: { value: "Alien" },
+  })
+  fireEvent.click(view.getByRole("button", { name: "common:submit" }))
+  expect(submit).toHaveBeenCalledWith("", "Alien")
+  view.unmount()
+})

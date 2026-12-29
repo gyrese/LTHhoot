@@ -92,6 +92,7 @@ type Props = {
 const Answers = ({
   data: {
     blindTest,
+    filmOnly,
     question,
     type,
     answers,
@@ -863,6 +864,7 @@ const Answers = ({
         )}
         {isPlayer && !answered && type === "open" && blindTest && (
           <MusicAnswer
+            filmOnly={filmOnly}
             key={question}
             onSubmit={(textAnswer, titleAnswer) =>
               emit({ textAnswer, titleAnswer })

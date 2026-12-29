@@ -163,44 +163,48 @@ export const TrueFalseAnswers = ({
 }
 
 export const MusicAnswer = ({
+  filmOnly = false,
   onSubmit,
 }: {
+  filmOnly?: boolean
   onSubmit: (_artist: string, _title: string) => void
 }) => {
   const { t } = useTranslation()
   const [artist, setArtist] = useState("")
   const [title, setTitle] = useState("")
-  const ready = Boolean(artist.trim() || title.trim())
+  const ready = Boolean((!filmOnly && artist.trim()) || title.trim())
   return (
     <form
       className="mx-auto grid w-full max-w-lg gap-3 px-3 pb-4"
       onSubmit={(e) => {
         e.preventDefault()
         if (ready) {
-          onSubmit(artist.trim(), title.trim())
+          onSubmit(filmOnly ? "" : artist.trim(), title.trim())
         }
       }}
     >
       {(
         [
           ["artist", artist, setArtist],
-          ["songTitle", title, setTitle],
+          [filmOnly ? "filmTitle" : "songTitle", title, setTitle],
         ] as const
-      ).map(([name, value, set]) => (
-        <label
-          key={name}
-          className="text-left text-sm font-semibold text-white"
-        >
-          {t(`quizz:settings.${name}`)}
-          <input
-            className="mt-1 block w-full rounded-xl bg-white px-4 py-3 text-base text-gray-900"
-            maxLength={500}
-            autoComplete="off"
-            value={value}
-            onChange={(e) => set(e.target.value)}
-          />
-        </label>
-      ))}
+      )
+        .filter(([name]) => !filmOnly || name !== "artist")
+        .map(([name, value, set]) => (
+          <label
+            key={name}
+            className="text-left text-sm font-semibold text-white"
+          >
+            {t(`quizz:settings.${name}`)}
+            <input
+              className="mt-1 block w-full rounded-xl bg-white px-4 py-3 text-base text-gray-900"
+              maxLength={500}
+              autoComplete="off"
+              value={value}
+              onChange={(e) => set(e.target.value)}
+            />
+          </label>
+        ))}
       <span className="text-sm text-white">
         {t("quizz:settings.musicScore")}
       </span>

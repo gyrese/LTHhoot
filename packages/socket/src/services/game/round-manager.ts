@@ -600,7 +600,10 @@ export class RoundManager {
             return {}
 
           case "open":
-            return { blindTest: this.opts.quizz.blindTest }
+            return {
+              blindTest: this.opts.quizz.blindTest,
+              filmOnly: question.filmOnly,
+            }
 
           case "image_sequence":
             return {
@@ -855,9 +858,10 @@ export class RoundManager {
           question.songTitle &&
           playerAnswer?.titleAnswer?.trim() &&
           isSameAnswer(question.songTitle, playerAnswer.titleAnswer)
-        const scoreRatio = playerAnswer
-          ? answerScoreRatio(question, playerAnswer)
-          : 0
+        const scoreRatio =
+          playerAnswer && !(music && question.filmOnly)
+            ? answerScoreRatio(question, playerAnswer)
+            : 0
         const isCorrect = scoreRatio > 0 || Boolean(titleCorrect)
 
         let points =
@@ -996,6 +1000,14 @@ export class RoundManager {
           return { solutions: [question.solution] }
 
         case "open":
+          if (
+            this.opts.quizz.blindTest &&
+            question.filmOnly &&
+            question.songTitle
+          ) {
+            return { correctAnswers: [question.songTitle] }
+          }
+
           return {
             correctAnswers:
               this.opts.quizz.blindTest && question.songTitle
@@ -1045,15 +1057,19 @@ export class RoundManager {
         // points. `sortedPlayers` (ci-dessus) porte le score réellement
         // attribué (post-checkAnswer + modificateurs power-up).
         const scored = sortedPlayers.find((p) => p.id === player.id)
+        let recordedText = ans?.textAnswer ?? null
+
+        if (ans && this.opts.quizz.blindTest && question.type === "open") {
+          recordedText = question.filmOnly
+            ? (ans.titleAnswer ?? null)
+            : [ans.textAnswer || "—", ans.titleAnswer || "—"].join(" / ")
+        }
 
         return {
           playerName: player.username,
           answerId: ans?.answerId ?? null,
           answerIds: ans?.answerIds ?? null,
-          textAnswer:
-            ans && this.opts.quizz.blindTest && question.type === "open"
-              ? [ans.textAnswer || "—", ans.titleAnswer || "—"].join(" / ")
-              : (ans?.textAnswer ?? null),
+          textAnswer: recordedText,
           numberAnswer: ans?.numberAnswer ?? null,
           orderAnswer: ans?.orderAnswer ?? null,
           points: scored?.lastPoints ?? 0,
@@ -1567,6 +1583,14 @@ export class RoundManager {
         return { solutions: [question.solution] }
 
       case "open":
+        if (
+          this.opts.quizz.blindTest &&
+          question.filmOnly &&
+          question.songTitle
+        ) {
+          return { correctAnswers: [question.songTitle] }
+        }
+
         return {
           correctAnswers:
             this.opts.quizz.blindTest && question.songTitle

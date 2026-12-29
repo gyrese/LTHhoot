@@ -165,18 +165,24 @@ const trueFalseValidator = baseQuestionValidator.extend({
   solution: z.union([z.literal(0), z.literal(1)]),
 })
 
-const openValidator = baseQuestionValidator.extend({
-  type: z.literal("open"),
-  songTitle: z
-    .string()
-    .trim()
-    .min(1, "errors:quizz.answerEmpty")
-    .max(500)
-    .optional(),
-  correctAnswers: z
-    .array(z.string().trim().min(1, "errors:quizz.answerEmpty"))
-    .min(1, "errors:quizz.tooFewCorrectAnswers"),
-})
+const openValidator = baseQuestionValidator
+  .extend({
+    type: z.literal("open"),
+    filmOnly: z.boolean().optional(),
+    songTitle: z
+      .string()
+      .trim()
+      .min(1, "errors:quizz.answerEmpty")
+      .max(500)
+      .optional(),
+    correctAnswers: z.array(
+      z.string().trim().min(1, "errors:quizz.answerEmpty"),
+    ),
+  })
+  .refine(
+    (q) => (q.filmOnly ? Boolean(q.songTitle) : q.correctAnswers.length > 0),
+    { path: ["correctAnswers"], message: "errors:quizz.tooFewCorrectAnswers" },
+  )
 
 const imageSequenceValidator = baseQuestionValidator.extend({
   type: z.literal("image_sequence"),

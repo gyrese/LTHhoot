@@ -72,6 +72,7 @@ export type QuestionUpdate = {
   answers?: string[]
   solutions?: number[]
   solution?: 0 | 1
+  filmOnly?: boolean
   songTitle?: string
   correctAnswers?: string[]
   images?: string[]
@@ -1409,6 +1410,14 @@ export const QuizzEditorProvider = ({
                     (q.type === "mcq" && q.answers.every((a) => !a.trim())))
                 ) {
                   return musicQuestion(q)
+                }
+                if (!value && q.type === "open" && q.filmOnly) {
+                  return {
+                    ...q,
+                    correctAnswers: [q.songTitle ?? ""],
+                    songTitle: undefined,
+                    filmOnly: undefined,
+                  }
                 }
                 if (!value && q.type === "open" && !q.songTitle?.trim()) {
                   return { ...q, songTitle: undefined }

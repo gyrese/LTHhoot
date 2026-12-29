@@ -71,6 +71,7 @@ export type CommonStatusDataMap = {
   }
   SELECT_ANSWER: {
     blindTest?: boolean
+    filmOnly?: boolean
     question: string
     type: QuestionType
     answers?: string[]
