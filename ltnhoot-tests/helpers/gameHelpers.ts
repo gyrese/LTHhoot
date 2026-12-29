@@ -30,10 +30,19 @@ export async function loginManager(
  * aucun quiz n'est disponible.
  */
 export async function createGame(managerPage: Page): Promise<string | null> {
-  const card = managerPage.locator("div[draggable='true']").first()
+  const card = managerPage
+    .locator(
+      "article[data-library-id] button[aria-pressed]:has(+ [data-selection])",
+    )
+    .first()
 
-  if (!(await card.isVisible({ timeout: 8000 }).catch(() => false))) {
-    return null
+  try {
+    await card.waitFor({ state: "visible", timeout: 8000 })
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      return null
+    }
+    throw error
   }
 
   await card.click()
