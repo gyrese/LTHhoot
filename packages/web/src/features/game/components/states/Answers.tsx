@@ -471,7 +471,12 @@ const Answers = ({
     const currentRemainingMs = endTime - getServerTime()
     const targetRemainingMs = sec * 1000
 
-    if (Math.abs(currentRemainingMs - targetRemainingMs) > 1200) {
+    const fixedDuration = blindTest || (audio && !hasVideo)
+
+    if (
+      (!fixedDuration || !endsAt) &&
+      Math.abs(currentRemainingMs - targetRemainingMs) > 1200
+    ) {
       setEndTime(getServerTime() + targetRemainingMs)
     }
 
@@ -604,7 +609,7 @@ const Answers = ({
               blindTest && isHost && !audio && hasVideo
                 ? elements.map((el) =>
                     el.type === "youtube"
-                      ? { ...el, autoplay: true, mute: muted }
+                      ? { ...el, autoplay: true, mute: muted, loop: false }
                       : el,
                   )
                 : elements
@@ -614,7 +619,7 @@ const Answers = ({
             onSelect={noopSelect}
             readOnly
             noBackground
-            hideYoutube={isPlayer}
+            hideYoutube={isPlayer || Boolean(blindTest && cooldown <= 0)}
           />
         </div>
       )}
@@ -651,12 +656,20 @@ const Answers = ({
       </div>
 
       {isHost &&
+        cooldown > 0 &&
         ((blindTest && hasVideo) ||
           (audio && parseAudio(audio).type === "youtube")) && (
           <YoutubeRetry key={audio || question} />
         )}
       {audio && isHost && (
-        <AudioEmbed key={audio} ref={slideAudioRef} audio={audio} />
+        <AudioEmbed
+          key={audio}
+          ref={slideAudioRef}
+          audio={audio}
+          remaining={cooldown}
+          duration={time}
+          singlePlay={blindTest}
+        />
       )}
 
       {eventMeta && (

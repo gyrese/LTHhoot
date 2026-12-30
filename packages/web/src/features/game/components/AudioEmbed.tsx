@@ -5,16 +5,20 @@ import { useSoundStore } from "@rahoot/web/features/game/stores/sound"
 
 type Props = {
   audio: string
+  remaining?: number
+  duration?: number
+  singlePlay?: boolean
   // Quiz solo : aucun écran hôte, le fond sonore est joué sur l'appareil du
   // joueur lui-même.
   solo?: boolean
 }
 
 const AudioEmbed = forwardRef<HTMLAudioElement, Props>(
-  ({ audio, solo }, ref) => {
+  ({ audio, solo, remaining, duration, singlePlay }, ref) => {
     const { isHost } = useGameConfig()
     const muted = useSoundStore((state) => state.muted)
     const src = parseAudio(audio)
+    const active = remaining === undefined || remaining > 0
     const frame = useRef<HTMLIFrameElement>(null)
     // Changer le paramètre mute dans l'URL rechargeait le lecteur en plein extrait.
     const [initialMuted] = useState(muted)
@@ -38,26 +42,32 @@ const AudioEmbed = forwardRef<HTMLAudioElement, Props>(
       player.addEventListener("load", sync)
 
       return () => player.removeEventListener("load", sync)
-    }, [audio, muted])
+    }, [active, audio, muted])
 
-    if (!isHost && !solo) {
+    if (!active || (!isHost && !solo)) {
       return null
     }
 
     if (src.type === "file") {
       return (
-        <audio ref={ref} src={src.url} autoPlay loop hidden muted={muted} />
+        <audio
+          ref={ref}
+          src={src.url}
+          autoPlay
+          loop={!singlePlay}
+          hidden
+          muted={muted}
+        />
       )
     }
 
     // YouTube audio : iframe minuscule hors-écran
     const params = new URLSearchParams({
       autoplay: "1",
-      loop: "1",
+      loop: "0",
       controls: "0",
       // Son coupé par l'hôte : pris en compte au chargement du lecteur.
       mute: initialMuted ? "1" : "0",
-      playlist: src.videoId,
       rel: "0",
       playsinline: "1",
       // Commandes du lecteur uniquement, sans prolongation de la manche.
@@ -69,8 +79,12 @@ const AudioEmbed = forwardRef<HTMLAudioElement, Props>(
       params.set("start", String(src.start))
     }
 
-    if (src.end > 0) {
-      params.set("end", String(src.end))
+    // YouTube attend une position absolue, même si le morceau commence à mi-parcours.
+    const roundEnd = duration ? src.start + duration : Infinity
+    const end = Math.min(src.end > src.start ? src.end : Infinity, roundEnd)
+
+    if (Number.isFinite(end)) {
+      params.set("end", String(end))
     }
 
     return (

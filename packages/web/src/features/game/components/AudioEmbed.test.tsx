@@ -61,3 +61,25 @@ it("ignore les 304 secondes du fond tout en acceptant une vidéo de la slide", (
   duration("Slide", 45)
   expect(report).toHaveBeenCalledWith(45)
 })
+
+it.each([
+  ["yt:abcdefghijk:12:0", 32],
+  ["yt:abcdefghijk:12:316", 32],
+  ["yt:abcdefghijk:12:19", 19],
+] as const)(
+  "lecture unique et arrêt à la première limite pour %s",
+  (audio, end) => {
+    const view = render(
+      <AudioEmbed audio={audio} duration={20} remaining={20} />,
+    )
+    const frame = screen.getByTitle("Fond sonore YouTube") as HTMLIFrameElement
+    const params = new URL(frame.src).searchParams
+    expect(params.get("loop")).toBe("0")
+    expect(params.has("playlist")).toBe(false)
+    expect(params.get("end")).toBe(String(end))
+    view.rerender(<AudioEmbed audio={audio} duration={20} remaining={1} />)
+    expect(screen.getByTitle("Fond sonore YouTube")).toBe(frame)
+    view.rerender(<AudioEmbed audio={audio} duration={20} remaining={0} />)
+    expect(screen.queryByTitle("Fond sonore YouTube")).toBeNull()
+  },
+)
