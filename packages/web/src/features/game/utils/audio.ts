@@ -35,21 +35,25 @@ export function parseAudio(audio: string): AudioSource {
 }
 
 export function extractYoutubeId(url: string): string | null {
-  if (/^[\w-]{11}$/u.test(url)) return url
+  if (/^[\w-]{11}$/u.test(url)) {
+    return url
+  }
   try {
     const parsed = new URL(url)
     const host = parsed.hostname.replace(/^(www|m|music)\./u, "")
     const [, kind, id] = parsed.pathname.split("/")
-    const value =
-      host === "youtu.be"
-        ? kind
-        : ["youtube.com", "youtube-nocookie.com"].includes(host)
-          ? kind === "watch"
-            ? parsed.searchParams.get("v")
-            : ["embed", "shorts", "live"].includes(kind)
-              ? id
-              : null
-          : null
+    let value: string | null = null
+
+    if (host === "youtu.be") {
+      value = kind
+    } else if (["youtube.com", "youtube-nocookie.com"].includes(host)) {
+      if (kind === "watch") {
+        value = parsed.searchParams.get("v")
+      } else if (["embed", "shorts", "live"].includes(kind)) {
+        value = id
+      }
+    }
+
     return value && /^[\w-]{11}$/u.test(value) ? value : null
   } catch {
     return null

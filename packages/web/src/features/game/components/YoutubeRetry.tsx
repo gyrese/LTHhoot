@@ -18,8 +18,9 @@ export default function YoutubeRetry() {
       if (
         event.origin !== origin ||
         !frames().some((frame) => frame.contentWindow === event.source)
-      )
+      ) {
         return
+      }
       try {
         const data =
           typeof event.data === "string" ? JSON.parse(event.data) : event.data
@@ -28,21 +29,24 @@ export default function YoutubeRetry() {
           setPlaying(true)
           setFailed(false)
         }
-        if (state === 2 || state === 0 || state === -1) setPlaying(false)
+        if (state === 2 || state === 0 || state === -1) {
+          setPlaying(false)
+        }
         if (data?.event === "onError" || data?.info?.errorCode) {
           setFailed(true)
           setPlaying(false)
         }
       } catch {
-        return
+        // Le lecteur peut envoyer des messages non JSON.
       }
     }
     const listen = () => {
-      for (const frame of frames())
+      for (const frame of frames()) {
         frame.contentWindow?.postMessage(
           JSON.stringify({ event: "listening", id: 1, channel: "widget" }),
           origin,
         )
+      }
     }
     window.addEventListener("message", receive)
     listen()
@@ -52,27 +56,30 @@ export default function YoutubeRetry() {
       window.removeEventListener("message", receive)
     }
   }, [])
-  if (playing && !muted) return null
+  if (playing && !muted) {
+    return null
+  }
+  const label = muted ? "Activer le son" : "▶ Lancer l’extrait"
+
   return (
     <button
       type="button"
       className="pointer-events-auto absolute bottom-4 left-4 z-[100] rounded-full bg-black/90 px-5 py-3 font-bold text-white"
       onClick={() => {
-        if (muted) useSoundStore.getState().toggleMuted()
+        if (muted) {
+          useSoundStore.getState().toggleMuted()
+        }
         for (const frame of frames()) {
-          for (const func of ["unMute", "playVideo"])
+          for (const func of ["unMute", "playVideo"]) {
             frame.contentWindow?.postMessage(
               JSON.stringify({ event: "command", func, args: [] }),
               origin,
             )
+          }
         }
       }}
     >
-      {failed
-        ? "Extrait indisponible · Réessayer"
-        : muted
-          ? "Activer le son"
-          : "▶ Lancer l’extrait"}
+      {failed ? "Extrait indisponible · Réessayer" : label}
     </button>
   )
 }
