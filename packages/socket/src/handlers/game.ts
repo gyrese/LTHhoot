@@ -291,6 +291,7 @@ export const gameSocketHandlers = ({ io, socket }: SocketContext) => {
 
     if (registry.getPlayerGame(game.gameId, socket.handshake.auth.clientId)) {
       socket.emit(EVENTS.GAME.SUCCESS_ROOM, game.gameId, true)
+
       return
     }
 

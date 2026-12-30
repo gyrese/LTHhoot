@@ -39,8 +39,7 @@ const setup = (
   powerUpManager?: PowerUpManager,
   blindTest = false,
   music = false,
-  filmOnly = false,
-  audio?: string,
+  { filmOnly = false, audio }: { filmOnly?: boolean; audio?: string } = {},
 ) => {
   const cooldown = new CooldownTimer(io, "g1")
   const players = new PlayerManager(io, "g1")
@@ -101,13 +100,10 @@ describe("RoundManager — réponses", () => {
   it.each([true, false])(
     "chrono fixe avec extrait et durée YouTube, film = %s",
     async (film) => {
-      const { round } = setup(
-        undefined,
-        true,
-        true,
-        film,
-        "yt:abcdefghijk:10:85",
-      )
+      const { round } = setup(undefined, true, true, {
+        filmOnly: film,
+        audio: "yt:abcdefghijk:10:85",
+      })
       void round.start(managerSocket)
       await vi.advanceTimersByTimeAsync(WINDOW_OPENS_MS + 500)
       expect(round.extendForMedia(240)).toBe(false)
@@ -365,7 +361,7 @@ it("film seul : ignore même un artiste correct et limite le titre à un point",
   vi.useFakeTimers()
 
   try {
-    const { round, players } = setup(undefined, true, true, true)
+    const { round, players } = setup(undefined, true, true, { filmOnly: true })
     void round.start(managerSocket)
     await vi.advanceTimersByTimeAsync(WINDOW_OPENS_MS + 500)
     round.selectAnswer(playerSocket("a"), {

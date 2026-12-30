@@ -570,6 +570,7 @@ export class RoundManager {
           time: answerTime,
         })
       }
+
       const answerEndsAt = this.startTime + this.roundDuration * 1000
 
       const selectAnswerBase = {
