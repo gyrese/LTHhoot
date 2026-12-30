@@ -56,7 +56,7 @@ it("keeps a placeholder and restores the avatar when connectivity returns", asyn
     await failRequest(4500)
     await failRequest(0)
   })
-  expect(view.getByText("🐾")).toBeTruthy()
+  expect(view.container.querySelector("[data-avatar-preview]")).toBeTruthy()
   await act(async () => {
     window.dispatchEvent(new Event("online"))
     expect(requests).toHaveLength(5)
@@ -64,5 +64,5 @@ it("keeps a placeholder and restores the avatar when connectivity returns", asyn
     await vi.advanceTimersByTimeAsync(0)
   })
   expect(drawImage).toHaveBeenCalledOnce()
-  expect(view.queryByText("🐾")).toBeNull()
+  expect(view.container.querySelector("[data-avatar-preview]")).toBeNull()
 })

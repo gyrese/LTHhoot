@@ -15,6 +15,15 @@ type Props = {
 }
 
 const PETDEX_GRID = { cols: 8, rows: 9 }
+const [previews] = Object.values(
+  import.meta.glob<Record<string, string>>(
+    "../utils/avatar-previews.gen.json",
+    {
+      eager: true,
+      import: "default",
+    },
+  ),
+)
 const PETDEX_STATES = {
   idle: { row: 0, frames: 6 },
   "running-right": { row: 1, frames: 8 },
@@ -55,6 +64,7 @@ const GameAvatar = ({
     return states.map((stateId) => PETDEX_STATES[stateId]).filter(Boolean)
   }, [animationStates])
   const sourceUrl = pet.spritesheetUrl
+  const preview = previews?.[sourceUrl]
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -188,15 +198,20 @@ const GameAvatar = ({
       role="img"
       aria-label={pet.label}
       className={clsx(
-        "inline-grid shrink-0 place-items-center overflow-hidden",
+        "inline-grid shrink-0 grid-cols-1 grid-rows-1 place-items-center overflow-hidden",
         animated && idleBounce && "anim-avatar-idle",
         className,
       )}
       style={style}
     >
       {loaded !== sourceUrl && (
-        <span aria-hidden="true" className="col-start-1 row-start-1">
-          🐾
+        <span
+          aria-hidden="true"
+          data-avatar-preview=""
+          className="col-start-1 row-start-1 grid size-full place-items-center bg-contain bg-center bg-no-repeat"
+          style={preview ? { backgroundImage: `url("${preview}")` } : undefined}
+        >
+          {!preview && "🐾"}
         </span>
       )}
       <canvas

@@ -20,3 +20,4 @@ tasks
 # Artefacts de build TypeScript (incrémental) — jamais versionnés
 *.tsbuildinfo
 /packages/web/public/pets-lite/
+/packages/web/src/features/game/utils/avatar-previews.gen.json
