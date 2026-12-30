@@ -19,3 +19,4 @@ tasks
 /skills-lock.json
 # Artefacts de build TypeScript (incrémental) — jamais versionnés
 *.tsbuildinfo
+/packages/web/public/pets-lite/

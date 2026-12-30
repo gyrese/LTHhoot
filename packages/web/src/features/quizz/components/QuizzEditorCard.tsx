@@ -64,7 +64,7 @@ const QuizzEditorCard = ({
   question,
   index,
   isActive,
-  isSelected,
+  isSelected: selected,
   canDelete,
   showSelection = false,
   menuOpen = false,
@@ -89,6 +89,7 @@ const QuizzEditorCard = ({
     `quizz:questionType.${question.type === "title" ? "title_slide" : question.type}`,
   )
   const title = question.question?.trim() || typeLabel
+  const isSelected = showSelection && selected
   const Icon = typeof asset === "string" ? null : asset
   let status = ""
   if (isActive) {
@@ -101,7 +102,7 @@ const QuizzEditorCard = ({
     <div className="min-w-0 flex-1" onContextMenu={onContextMenu}>
       <div
         className={clsx(
-          "border-border bg-surface focus-within:ring-primary min-w-0 flex-1 overflow-hidden rounded-lg border transition-colors focus-within:ring-2",
+          "border-border bg-surface min-w-0 flex-1 overflow-hidden rounded-lg border transition-colors",
           isActive && "border-primary ring-primary ring-2",
           !isActive && isSelected && "border-primary/70 ring-primary/40 ring-2",
         )}
@@ -117,7 +118,7 @@ const QuizzEditorCard = ({
             number: index + 1,
             title,
           })}
-          className="focus-ring group block w-full text-left"
+          className="group block w-full text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
         >
           <div className="relative">
             <LazySlidePreview question={question} />

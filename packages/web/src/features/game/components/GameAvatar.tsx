@@ -3,7 +3,7 @@ import {
   loadSpritesheet,
 } from "@rahoot/web/features/game/utils/avatars"
 import clsx from "clsx"
-import { useEffect, useMemo, useRef, type CSSProperties } from "react"
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 
 type Props = {
   seed: string
@@ -40,6 +40,7 @@ const GameAvatar = ({
   animationStates,
   style,
 }: Props) => {
+  const [loaded, setLoaded] = useState("")
   const pet = getPetdexAvatar(seed)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const dpr = useMemo(
@@ -62,6 +63,7 @@ const GameAvatar = ({
       return undefined
     }
 
+    let retryTimer = 0
     let raf = 0
     let stopped = false
 
@@ -101,9 +103,9 @@ const GameAvatar = ({
         )
       }
 
+      drawFrame(PETDEX_STATES.idle.row, 0)
+      setLoaded(sourceUrl)
       if (!animated) {
-        drawFrame(PETDEX_STATES.idle.row, 0)
-
         return
       }
 
@@ -114,12 +116,20 @@ const GameAvatar = ({
         0,
       )
 
+      let lastFrame = -1
       const tick = (now: number) => {
         if (stopped) {
           return
         }
 
-        const loopFrame = Math.floor((now - start) / frameMs) % totalFrames
+        const loopFrame =
+          Math.floor(Math.max(0, now - start) / frameMs) % totalFrames
+        if (loopFrame === lastFrame) {
+          raf = requestAnimationFrame(tick)
+
+          return
+        }
+        lastFrame = loopFrame
 
         let currentFrame = loopFrame
         let activeRow: number = PETDEX_STATES.idle.row
@@ -143,11 +153,28 @@ const GameAvatar = ({
       raf = requestAnimationFrame(tick)
     }
 
-    loadSpritesheet(sourceUrl).then(draw, () => {
-      // Échec réseau persistant : canvas vide, nouvel essai au prochain rendu.
-    })
+    const load = () => {
+      if (stopped) {
+        return
+      }
+      clearTimeout(retryTimer)
+      window.removeEventListener("online", load)
+      loadSpritesheet(sourceUrl)
+        .then(draw)
+        .catch(() => {
+          if (stopped) {
+            return
+          }
+          setLoaded("")
+          window.addEventListener("online", load)
+          retryTimer = window.setTimeout(load, 30000)
+        })
+    }
+    load()
 
     return () => {
+      window.removeEventListener("online", load)
+      clearTimeout(retryTimer)
       stopped = true
 
       if (raf) {
@@ -161,15 +188,23 @@ const GameAvatar = ({
       role="img"
       aria-label={pet.label}
       className={clsx(
-        "shrink-0 overflow-hidden",
+        "inline-grid shrink-0 place-items-center overflow-hidden",
         animated && idleBounce && "anim-avatar-idle",
         className,
       )}
       style={style}
     >
+      {loaded !== sourceUrl && (
+        <span aria-hidden="true" className="col-start-1 row-start-1">
+          🐾
+        </span>
+      )}
       <canvas
         ref={canvasRef}
-        className="h-full w-full"
+        className={clsx(
+          "col-start-1 row-start-1 h-full min-h-0 w-full min-w-0",
+          loaded !== sourceUrl && "invisible",
+        )}
         style={{ imageRendering: "pixelated" }}
       />
     </span>

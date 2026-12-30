@@ -45,8 +45,21 @@ const loadImageOnce = (url: string): Promise<HTMLImageElement> =>
   new Promise((resolve, reject) => {
     const img = new Image()
     img.crossOrigin = "anonymous"
-    img.onload = () => resolve(img)
-    img.onerror = () => reject(new Error(`Failed to load ${url}`))
+    const fail = () => {
+      clearTimeout(timer)
+      img.onload = null
+      img.onerror = null
+      img.removeAttribute("src")
+      reject(new Error(`Failed to load ${url}`))
+    }
+    const timer = setTimeout(fail, 15000)
+    img.onload = () => {
+      clearTimeout(timer)
+      img.onload = null
+      img.onerror = null
+      resolve(img)
+    }
+    img.onerror = fail
     img.src = url
   })
 
@@ -59,8 +72,12 @@ export function loadSpritesheet(url: string): Promise<HTMLImageElement> {
     return cached
   }
 
+  const compact = url.replace(
+    /^\/pets\/([^/]+)\/spritesheet\.(?:webp|png)$/u,
+    "/pets-lite/$1.webp",
+  )
   const attempt = (retry: number): Promise<HTMLImageElement> =>
-    loadImageOnce(url).catch(
+    loadImageOnce(retry % 2 === 0 ? compact : url).catch(
       (error: unknown) =>
         new Promise<HTMLImageElement>((resolve, reject) => {
           if (retry >= SPRITESHEET_RETRIES) {
@@ -80,10 +97,19 @@ export function loadSpritesheet(url: string): Promise<HTMLImageElement> {
 
   const promise = attempt(0).catch((error: unknown) => {
     // Pas de cache sur l'échec : le prochain affichage retentera.
-    spritesheetCache.delete(url)
+    if (spritesheetCache.get(url) === promise) {
+      spritesheetCache.delete(url)
+    }
     throw error
   })
 
+  // Limit retained sheets when players cycle through the avatar picker.
+  if (spritesheetCache.size >= 32) {
+    const oldest = spritesheetCache.keys().next().value
+    if (oldest) {
+      spritesheetCache.delete(oldest)
+    }
+  }
   spritesheetCache.set(url, promise)
 
   return promise

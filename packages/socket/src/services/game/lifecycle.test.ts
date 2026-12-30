@@ -253,7 +253,7 @@ describe("PlayerManager.join", () => {
   it("une ré-inscription du même clientId conserve les points", () => {
     const players = new PlayerManager(io, "g1")
 
-    players.join(fakeSocket("s1", "c1"), "Alice")
+    players.join(fakeSocket("s1", "c1"), "Alice", "acidling")
     players.getAll()[0]!.points = 1200
 
     const result = players.join(fakeSocket("s2", "c1"), "Alice2")
@@ -263,6 +263,7 @@ describe("PlayerManager.join", () => {
     expect(players.getAll()[0]).toMatchObject({
       id: "s2",
       username: "Alice2",
+      avatar: "acidling",
       points: 1200,
     })
   })

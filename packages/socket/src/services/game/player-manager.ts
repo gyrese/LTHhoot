@@ -66,7 +66,7 @@ export class PlayerManager {
       // ne retrouve alors plus de joueur et n'arme aucun retrait différé.
       existingPlayer.id = socket.id
       existingPlayer.username = trimmedUsername
-      existingPlayer.avatar = avatar
+      existingPlayer.avatar = avatar || existingPlayer.avatar
       existingPlayer.connected = true
 
       const oldSocket = this.io.sockets.sockets.get(oldId)
