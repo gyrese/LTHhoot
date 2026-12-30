@@ -14,15 +14,46 @@ export function parseAudio(audio: string): AudioSource {
     }
   }
 
+  const videoId = extractYoutubeId(audio)
+  if (videoId) {
+    const params = new URL(audio, "https://www.youtube.com").searchParams
+    const time = params.get("start") ?? params.get("t") ?? ""
+    const match = /^(?:(\d+)h)?(?:(\d+)m)?(\d+)?s?$/u.exec(time)
+    const start =
+      Number(match?.[1] || 0) * 3600 +
+      Number(match?.[2] || 0) * 60 +
+      Number(match?.[3] || 0)
+    return {
+      type: "youtube",
+      videoId,
+      start,
+      end: parseInt(params.get("end") ?? "", 10) || 0,
+    }
+  }
+
   return { type: "file", url: audio }
 }
 
 export function extractYoutubeId(url: string): string | null {
-  const match = url.match(
-    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/u,
-  )
-
-  return match?.[1] ?? null
+  if (/^[\w-]{11}$/u.test(url)) return url
+  try {
+    const parsed = new URL(url)
+    const host = parsed.hostname.replace(/^(www|m|music)\./u, "")
+    const [, kind, id] = parsed.pathname.split("/")
+    const value =
+      host === "youtu.be"
+        ? kind
+        : ["youtube.com", "youtube-nocookie.com"].includes(host)
+          ? kind === "watch"
+            ? parsed.searchParams.get("v")
+            : ["embed", "shorts", "live"].includes(kind)
+              ? id
+              : null
+          : null
+    return value && /^[\w-]{11}$/u.test(value) ? value : null
+  } catch {
+    return null
+  }
 }
 
 export function mmssToSeconds(value: string): number {

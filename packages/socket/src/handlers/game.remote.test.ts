@@ -11,7 +11,11 @@ const setup = () => {
   const handlers = new Map<string, (_payload: unknown) => void>()
   const socket = {
     id: "remote-phone",
-    handshake: { auth: { clientId: "remote-phone" } },
+    handshake: {
+      headers: {},
+      address: "127.0.0.1",
+      auth: { clientId: "remote-phone" },
+    },
     emit: vi.fn(),
     on: vi.fn((event: string, handler: (_payload: unknown) => void) => {
       handlers.set(event, handler)
@@ -23,6 +27,7 @@ const setup = () => {
   return {
     socket,
     context,
+    join: handlers.get(EVENTS.PLAYER.JOIN)!,
     connect: handlers.get(EVENTS.MANAGER.REMOTE_CONNECT)!,
   }
 }
@@ -56,5 +61,22 @@ describe("télécommande sans PIN", () => {
         "errors:game.notFound",
       )
     },
+  )
+})
+
+it.each([true, false])("reprise par PIN si joueur connu : %s", (known) => {
+  const game = { gameId: "active-game" } as never
+  const registry = Registry.getInstance()
+  vi.spyOn(registry, "getGameByInviteCode").mockReturnValue(game)
+  const lookup = vi
+    .spyOn(registry, "getPlayerGame")
+    .mockReturnValue(known ? game : undefined)
+  const { socket, join } = setup()
+  join("123456")
+  expect(lookup).toHaveBeenCalledWith("active-game", "remote-phone")
+  expect(socket.emit).toHaveBeenCalledWith(
+    EVENTS.GAME.SUCCESS_ROOM,
+    "active-game",
+    ...(known ? [true] : []),
   )
 })

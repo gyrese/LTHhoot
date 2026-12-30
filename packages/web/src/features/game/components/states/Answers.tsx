@@ -1,3 +1,5 @@
+import YoutubeRetry from "../YoutubeRetry"
+import { parseAudio } from "../../utils/audio"
 import { EVENTS } from "@rahoot/common/constants"
 import type { CommonStatusDataMap } from "@rahoot/common/types/game/status"
 import type { SlideElement } from "@rahoot/common/types/game"
@@ -101,7 +103,8 @@ const Answers = ({
     elements,
     layout,
     fontFamily,
-    audio,
+    audio: configuredAudio,
+    media,
     time,
     totalPlayer,
     min,
@@ -239,8 +242,11 @@ const Answers = ({
   // Musique d'ambiance de la phase de réponses, jouée sur l'écran principal
   // uniquement. Pas de musique par-dessus un son ou une vidéo propre à la
   // question, pour ne pas couvrir le média.
-  const hasOwnMedia =
-    Boolean(audio) || Boolean(elements?.some((el) => el.type === "youtube"))
+  const hasVideo = elements?.some((el) => el.type === "youtube")
+  const audio =
+    configuredAudio ||
+    (blindTest && !hasVideo && media?.type === "video" ? media.url : undefined)
+  const hasOwnMedia = Boolean(audio) || Boolean(hasVideo)
   const [, { sound: musicSound }] = useSound(SFX.ANSWERS.MUSIC, {
     volume: 0.2,
     loop: true,
@@ -587,7 +593,15 @@ const Answers = ({
       {elements && elements.length > 0 && (
         <div className="pointer-events-none absolute inset-0 z-10">
           <SlideCanvas
-            elements={elements}
+            elements={
+              blindTest && isHost && !audio && hasVideo
+                ? elements.map((el) =>
+                    el.type === "youtube"
+                      ? { ...el, autoplay: true, mute: muted }
+                      : el,
+                  )
+                : elements
+            }
             onChange={noopChange}
             selectedId={undefined}
             onSelect={noopSelect}
@@ -629,6 +643,11 @@ const Answers = ({
         />
       </div>
 
+      {blindTest &&
+        isHost &&
+        (hasVideo || (audio && parseAudio(audio).type === "youtube")) && (
+          <YoutubeRetry key={audio || question} />
+        )}
       {audio && isHost && <AudioEmbed ref={slideAudioRef} audio={audio} />}
 
       {eventMeta && (

@@ -5,7 +5,7 @@ import {
   useSocket,
 } from "@rahoot/web/features/game/contexts/socket-context"
 import { usePlayerStore } from "@rahoot/web/features/game/stores/player"
-import { useSearch } from "@tanstack/react-router"
+import { useNavigate, useSearch } from "@tanstack/react-router"
 import { motion } from "motion/react"
 import { type KeyboardEvent, useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -18,6 +18,7 @@ const SUBMIT_TIMEOUT_MS = 8000
 
 const Room = () => {
   const { socket, isConnected } = useSocket()
+  const navigate = useNavigate()
   const { join } = usePlayerStore()
   const [invitation, setInvitation] = useState("")
   const { pin } = useSearch({ from: "/(auth)/" })
@@ -51,7 +52,13 @@ const Room = () => {
     }
   }
 
-  useEvent(EVENTS.GAME.SUCCESS_ROOM, (gameId) => {
+  useEvent(EVENTS.GAME.SUCCESS_ROOM, (gameId, resume) => {
+    if (resume) {
+      usePlayerStore.getState().setGameId(gameId)
+      navigate({ to: "/party/$gameId", params: { gameId }, replace: true })
+      return
+    }
+
     setIsSubmitting(false)
     join(gameId)
   })
