@@ -213,6 +213,11 @@ export class RoundManager {
   // Sans effet si la fenêtre de réponse est fermée, si la durée est aberrante,
   // ou si la manche est déjà assez longue — la manche ne raccourcit jamais.
   extendForMedia(duration: number): boolean {
+    // En blind test, YouTube peut annoncer la durée du morceau entier.
+    if (this.opts.quizz.blindTest) {
+      return false
+    }
+
     if (!this.acceptingAnswers || !Number.isFinite(duration) || duration <= 0) {
       return false
     }
@@ -548,26 +553,23 @@ export class RoundManager {
       this.startTime = Date.now()
       this.acceptingAnswers = true
 
-      // La manche doit couvrir le média : un extrait vidéo/audio plus long que
-      // le temps configuré repousse la fin de manche pour qu'il soit lu en
-      // entier. Les bornes connues (startTime/endTime) sont appliquées ici ;
-      // une vidéo sans borne de fin verra sa durée remontée par le lecteur du
-      // navigateur (EVENTS.GAME.VIDEO_DURATION → extendForMedia).
-      // Accélération progressive (« Hurry Up! ») : on rogne le temps CONFIGURÉ,
-      // puis seulement ensuite l'extension média — dans l'autre ordre, un
-      // blind test se ferait couper son extrait par l'accélération.
-      const answerTime = this.opts.fastMode
-        ? resolveFastAnswerTime(
-            question.time,
-            this.getNonTitleCount().current - 1,
-            this.fastTiming,
-          )
-        : question.time
+      // Le chrono du blind test reste celui choisi par l'animateur.
+      if (this.opts.quizz.blindTest) {
+        this.roundDuration = question.time
+      } else {
+        const answerTime = this.opts.fastMode
+          ? resolveFastAnswerTime(
+              question.time,
+              this.getNonTitleCount().current - 1,
+              this.fastTiming,
+            )
+          : question.time
 
-      this.roundDuration = getQuestionRoundDuration({
-        ...question,
-        time: answerTime,
-      })
+        this.roundDuration = getQuestionRoundDuration({
+          ...question,
+          time: answerTime,
+        })
+      }
       const answerEndsAt = this.startTime + this.roundDuration * 1000
 
       const selectAnswerBase = {

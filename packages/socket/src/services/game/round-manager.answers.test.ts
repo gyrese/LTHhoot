@@ -40,6 +40,7 @@ const setup = (
   blindTest = false,
   music = false,
   filmOnly = false,
+  audio?: string,
 ) => {
   const cooldown = new CooldownTimer(io, "g1")
   const players = new PlayerManager(io, "g1")
@@ -56,6 +57,7 @@ const setup = (
               question: "Musique ?",
               correctAnswers: ["Beyoncé"],
               filmOnly,
+              audio,
               songTitle: "Halo",
               time: 20,
               cooldown: 5,
@@ -95,6 +97,30 @@ describe("RoundManager — réponses", () => {
   afterEach(() => {
     vi.useRealTimers()
   })
+
+  it.each([true, false])(
+    "chrono fixe avec extrait et durée YouTube, film = %s",
+    async (film) => {
+      const { round } = setup(
+        undefined,
+        true,
+        true,
+        film,
+        "yt:abcdefghijk:10:85",
+      )
+      void round.start(managerSocket)
+      await vi.advanceTimersByTimeAsync(WINDOW_OPENS_MS + 500)
+      expect(round.extendForMedia(240)).toBe(false)
+      await vi.advanceTimersByTimeAsync(19000)
+      expect(
+        round.selectAnswer(playerSocket("a"), { titleAnswer: "Halo" }),
+      ).toBe("ok")
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(
+        round.selectAnswer(playerSocket("b"), { titleAnswer: "Halo" }),
+      ).toBe("closed")
+    },
+  )
 
   it.each([
     ["Beyonce", "HALO", 2],
