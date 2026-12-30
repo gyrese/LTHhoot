@@ -118,7 +118,7 @@ const QuizzEditorCard = ({
             number: index + 1,
             title,
           })}
-          className="group block w-full text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+          className="group focus-visible:outline-primary block w-full text-left focus-visible:outline-2 focus-visible:-outline-offset-2"
         >
           <div className="relative">
             <LazySlidePreview question={question} />
