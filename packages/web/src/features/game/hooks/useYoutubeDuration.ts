@@ -34,8 +34,18 @@ export function useYoutubeDuration(
     // de progression, pour ne pas spammer le serveur.
     let bestDuration = 0
 
+    const frames = () =>
+      Array.from(
+        document.querySelectorAll<HTMLIFrameElement>(
+          'iframe[src^="https://www.youtube.com/embed/"]:not([data-background-audio])',
+        ),
+      )
+
     const handleMessage = (event: MessageEvent) => {
-      if (!event.origin.includes("youtube.com")) {
+      if (
+        event.origin !== "https://www.youtube.com" ||
+        !frames().some((frame) => frame.contentWindow === event.source)
+      ) {
         return
       }
 
@@ -68,11 +78,6 @@ export function useYoutubeDuration(
     // L'iframe n'émet ses `infoDelivery` qu'après un `listening` de notre part.
     // On insiste quelques secondes : le lecteur peut n'être prêt qu'après le
     // chargement réseau, et un seul envoi arrive souvent trop tôt.
-    const frames = () =>
-      Array.from(document.querySelectorAll("iframe")).filter((frame) =>
-        frame.src.includes("youtube.com/embed/"),
-      )
-
     const requestListening = () => {
       for (const frame of frames()) {
         frame.contentWindow?.postMessage(

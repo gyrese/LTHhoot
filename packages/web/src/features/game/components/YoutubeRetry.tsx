@@ -25,7 +25,9 @@ export default function YoutubeRetry() {
         const data =
           typeof event.data === "string" ? JSON.parse(event.data) : event.data
         const state = data?.info?.playerState
-        if (state === 1) {
+        if (data?.info?.muted === true) {
+          setPlaying(false)
+        } else if (state === 1) {
           setPlaying(true)
           setFailed(false)
         }
@@ -59,12 +61,12 @@ export default function YoutubeRetry() {
   if (playing && !muted) {
     return null
   }
-  const label = muted ? "Activer le son" : "▶ Lancer l’extrait"
+  const label = muted ? "Son coupé · Activer la musique" : "▶ Lancer l’extrait"
 
   return (
     <button
       type="button"
-      className="pointer-events-auto absolute bottom-4 left-4 z-[100] rounded-full bg-black/90 px-5 py-3 font-bold text-white"
+      className="pointer-events-auto absolute bottom-4 left-4 z-[100] rounded-full bg-slate-950 px-5 py-3 font-bold text-white"
       onClick={() => {
         if (muted) {
           useSoundStore.getState().toggleMuted()

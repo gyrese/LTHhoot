@@ -213,8 +213,12 @@ export class RoundManager {
   // Sans effet si la fenêtre de réponse est fermée, si la durée est aberrante,
   // ou si la manche est déjà assez longue — la manche ne raccourcit jamais.
   extendForMedia(duration: number): boolean {
-    // En blind test, YouTube peut annoncer la durée du morceau entier.
-    if (this.opts.quizz.blindTest) {
+    // Un fond sonore seul ne doit jamais piloter le chrono, même sur un ancien quiz.
+    const question = this.opts.quizz.questions[this.currentQuestion]
+    const backgroundOnly =
+      question?.audio && !question.elements?.some((el) => el.type === "youtube")
+
+    if (this.opts.quizz.blindTest || backgroundOnly) {
       return false
     }
 
@@ -567,6 +571,7 @@ export class RoundManager {
 
         this.roundDuration = getQuestionRoundDuration({
           ...question,
+          audio: undefined,
           time: answerTime,
         })
       }

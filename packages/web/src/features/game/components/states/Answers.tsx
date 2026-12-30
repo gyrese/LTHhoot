@@ -436,6 +436,10 @@ const Answers = ({
   // Le serveur a rallongé la manche pour laisser la vidéo se terminer : on
   // recale la fin ET la référence de progression sur les nouvelles valeurs.
   useEvent(EVENTS.GAME.ROUND_EXTENDED, ({ time: extended, endsAt: newEnd }) => {
+    if (blindTest || (audio && !hasVideo)) {
+      return
+    }
+
     setTotalTime((prev) => Math.max(prev, extended))
     setEndTime((prev) => Math.max(prev, newEnd))
   })
@@ -446,7 +450,10 @@ const Answers = ({
   useEffect(() => {
     const interval = setInterval(() => {
       const remainingMs = endTime - getServerTime()
-      const remainingSec = Math.max(0, Math.ceil(remainingMs / 1000))
+      const remainingSec = Math.min(
+        totalTime,
+        Math.max(0, Math.ceil(remainingMs / 1000)),
+      )
       setCooldown(remainingSec)
 
       const pct =
@@ -643,12 +650,14 @@ const Answers = ({
         />
       </div>
 
-      {blindTest &&
-        isHost &&
-        (hasVideo || (audio && parseAudio(audio).type === "youtube")) && (
+      {isHost &&
+        ((blindTest && hasVideo) ||
+          (audio && parseAudio(audio).type === "youtube")) && (
           <YoutubeRetry key={audio || question} />
         )}
-      {audio && isHost && <AudioEmbed ref={slideAudioRef} audio={audio} />}
+      {audio && isHost && (
+        <AudioEmbed key={audio} ref={slideAudioRef} audio={audio} />
+      )}
 
       {eventMeta && (
         <div className="relative z-10 flex justify-center px-4 pt-4">

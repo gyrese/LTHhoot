@@ -1,4 +1,4 @@
-import { forwardRef } from "react"
+import { forwardRef, useEffect, useRef, useState } from "react"
 import { parseAudio } from "@rahoot/web/features/game/utils/audio"
 import { useGameConfig } from "@rahoot/web/features/game/components/GameWrapper"
 import { useSoundStore } from "@rahoot/web/features/game/stores/sound"
@@ -15,6 +15,30 @@ const AudioEmbed = forwardRef<HTMLAudioElement, Props>(
     const { isHost } = useGameConfig()
     const muted = useSoundStore((state) => state.muted)
     const src = parseAudio(audio)
+    const frame = useRef<HTMLIFrameElement>(null)
+    // Changer le paramètre mute dans l'URL rechargeait le lecteur en plein extrait.
+    const [initialMuted] = useState(muted)
+    useEffect(() => {
+      const player = frame.current
+
+      if (!player) {
+        return undefined
+      }
+
+      const sync = () => {
+        for (const func of muted ? ["mute"] : ["unMute", "playVideo"]) {
+          player.contentWindow?.postMessage(
+            JSON.stringify({ event: "command", func, args: [] }),
+            "https://www.youtube.com",
+          )
+        }
+      }
+
+      sync()
+      player.addEventListener("load", sync)
+
+      return () => player.removeEventListener("load", sync)
+    }, [audio, muted])
 
     if (!isHost && !solo) {
       return null
@@ -32,13 +56,11 @@ const AudioEmbed = forwardRef<HTMLAudioElement, Props>(
       loop: "1",
       controls: "0",
       // Son coupé par l'hôte : pris en compte au chargement du lecteur.
-      mute: muted ? "1" : "0",
+      mute: initialMuted ? "1" : "0",
       playlist: src.videoId,
       rel: "0",
       playsinline: "1",
-      // Permet de lire la durée réelle du morceau via l'API iframe, pour caler la
-      // manche dessus quand aucune borne de fin n'a été saisie
-      // (cf. useYoutubeDuration).
+      // Commandes du lecteur uniquement, sans prolongation de la manche.
       enablejsapi: "1",
       origin: typeof window !== "undefined" ? window.location.origin : "",
     })
@@ -53,6 +75,9 @@ const AudioEmbed = forwardRef<HTMLAudioElement, Props>(
 
     return (
       <iframe
+        ref={frame}
+        data-background-audio=""
+        title="Fond sonore YouTube"
         src={`https://www.youtube.com/embed/${src.videoId}?${params.toString()}`}
         allow="autoplay; encrypted-media"
         style={{

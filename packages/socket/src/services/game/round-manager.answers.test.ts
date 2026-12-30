@@ -97,6 +97,23 @@ describe("RoundManager — réponses", () => {
     vi.useRealTimers()
   })
 
+  it.each(["yt:abcdefghijk:0:0", "yt:abcdefghijk:0:304"])(
+    "un fond sonore de 304 s ne prolonge pas un quiz sans marqueur blind test (%s)",
+    async (audio) => {
+      const { round } = setup(undefined, false, true, { audio })
+      void round.start(managerSocket)
+      await vi.advanceTimersByTimeAsync(WINDOW_OPENS_MS + 500)
+      expect(round.extendForMedia(304)).toBe(false)
+      expect(
+        round.selectAnswer(playerSocket("a"), { textAnswer: "Alice" }),
+      ).toBe("ok")
+      await vi.advanceTimersByTimeAsync(20000)
+      expect(
+        round.selectAnswer(playerSocket("b"), { textAnswer: "Alice" }),
+      ).toBe("closed")
+    },
+  )
+
   it.each([true, false])(
     "chrono fixe avec extrait et durée YouTube, film = %s",
     async (film) => {
